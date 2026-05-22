@@ -5,19 +5,12 @@
 //  Created by Vincent Neo on 18/6/25.
 //
 
-import Observation
-import SwiftUI
+final class MenuBarController {
+    let outputDevices: OutputDevices
+    private var mrController: MediaRemoteController
 
-@Observable
-class MenuBarController {
-    @ObservationIgnored
-    var outputDevices: OutputDevices!
-    
-    @ObservationIgnored
-    private var mrController: MediaRemoteController!
-    
     init() {
-        let outputDevices = OutputDevices()
+        let outputDevices = OutputDevices.shared
         self.outputDevices = outputDevices
         self.mrController = MediaRemoteController(outputDevices: outputDevices)
     }

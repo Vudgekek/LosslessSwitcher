@@ -6,11 +6,7 @@
 //
 
 import Cocoa
-//import Combine
-//import PrivateMediaRemote
 import MediaRemoteAdapter
-
-fileprivate let kMusicAppBundle = "com.apple.Music"
 
 class MediaRemoteController {
     
@@ -23,6 +19,7 @@ class MediaRemoteController {
         controller.startListening()
         
         controller.onTrackInfoReceived = { [weak outputDevices] trackInfo in
+            guard let trackInfo else { return }
             print("track \(trackInfo.payload.uniqueIdentifier) \(trackInfo.payload.title ?? "nil")")
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 guard let outputDevices else { return }

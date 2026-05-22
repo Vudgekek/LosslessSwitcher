@@ -8,22 +8,33 @@
 import SwiftUI
 
 struct MenuView: View {
-    
     @EnvironmentObject private var outputDevices: OutputDevices
     @EnvironmentObject private var defaults: Defaults
-    
+    @ObservedObject private var logStreamer = LogStreamer.shared
+
     var body: some View {
         VStack {
             ContentView()
-            
+
             Divider()
-            
-            Button {
-                defaults.userPreferIconStatusBarItem.toggle()
+
+            Menu {
+                ForEach(StatusBarDisplayMode.allCases, id: \.self) { mode in
+                    Button {
+                        defaults.statusBarDisplayMode = mode
+                    } label: {
+                        HStack {
+                            Text(mode.label)
+                            if defaults.statusBarDisplayMode == mode {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+                }
             } label: {
-                Text(defaults.statusBarItemTitle)
+                Text("Display Mode")
             }
-            
+
             Button {
                 defaults.userPreferBitDepthDetection.toggle()
             } label: {
@@ -34,7 +45,7 @@ struct MenuView: View {
                     }
                 }
             }
-            
+
             Button {
                 defaults.userPreferSampleRateMultiples.toggle()
             } label: {
@@ -45,7 +56,43 @@ struct MenuView: View {
                     }
                 }
             }
-            
+
+            Button {
+                defaults.userPreferDebugMenu.toggle()
+            } label: {
+                HStack {
+                    Text("Debug Logs")
+                    if defaults.userPreferDebugMenu {
+                        Image(systemName: "checkmark")
+                    }
+                }
+            }
+
+            if defaults.userPreferDebugMenu {
+                Divider()
+
+                let visibleTracks = logStreamer.recentTracks.filter {
+                    $0.sampleRate != nil && !$0.trackName.isEmpty && $0.trackName != "Unknown"
+                }
+
+                if visibleTracks.isEmpty {
+                    Text("No Data")
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                }
+
+                ForEach(Array(visibleTracks.prefix(3).enumerated()), id: \.offset) { index, entry in
+                    let lines = DebugStatText.lines(for: entry)
+                    (
+                        Text(lines.line1 + "\n")
+                            .font(.system(size: 12, weight: index == 0 ? .semibold : .regular))
+                        + Text(lines.line2)
+                            .font(.system(size: 10))
+                            .foregroundColor(.secondary)
+                    )
+                }
+            }
+
             Menu {
                 Button {
                     outputDevices.selectedOutputDevice = nil
@@ -71,14 +118,7 @@ struct MenuView: View {
             } label: {
                 Text("Selected Device")
             }
-            
-            Menu {
-                Text("Version - \(currentVersion)")
-                Text("Build - \(currentBuild)")
-            } label: {
-                Text("About")
-            }
-            
+
             Menu {
                 Button("Select Script...") {
                     let panel = NSOpenPanel()
@@ -86,25 +126,31 @@ struct MenuView: View {
                     panel.canChooseDirectories = false
                     panel.allowsMultipleSelection = false
                     panel.message = "Select a script that should be invoked when sample rate changes."
-                    
-                    panel.begin { response in
+
+                    panel.begin { _ in
                         let path = panel.url?.path
                         DispatchQueue.main.async { [weak defaults] in
                             defaults?.shellScriptPath = path
                         }
                     }
                 }
-                
+
                 Button("Clear Selection") {
                     defaults.shellScriptPath = nil
                 }
-                
+
                 Text(defaults.shellScriptPath ?? "No selection")
-                
             } label: {
                 Text("Scripting")
             }
-            
+
+            Menu {
+                Text("Version - \(currentVersion)")
+                Text("Build - \(currentBuild)")
+            } label: {
+                Text("About")
+            }
+
             Button {
                 NSApp.terminate(self)
             } label: {

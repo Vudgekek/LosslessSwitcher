@@ -18,7 +18,9 @@ class User {
         let flags = CSIdentityQueryFlags()
         guard CSIdentityQueryExecute(query, flags, nil) else { throw QueryError.queryExecutionFailed }
         
-        let users = CSIdentityQueryCopyResults(query).takeRetainedValue() as! Array<CSIdentity>
+        guard let users = CSIdentityQueryCopyResults(query).takeRetainedValue() as? [CSIdentity] else {
+            throw QueryError.queriedWithoutResult
+        }
 
         guard let currentUser = users.first else { throw QueryError.queriedWithoutResult }
         
@@ -36,7 +38,9 @@ class User {
         let flags = CSIdentityQueryFlags()
         
         guard CSIdentityQueryExecute(query, flags, nil) else { throw QueryError.queryExecutionFailed }
-        let groups = CSIdentityQueryCopyResults(query).takeRetainedValue() as! Array<CSIdentity>
+        guard let groups = CSIdentityQueryCopyResults(query).takeRetainedValue() as? [CSIdentity] else {
+            throw QueryError.queriedWithoutResult
+        }
         
         guard let adminGroup = groups.first else { throw QueryError.queriedWithoutResult }
         

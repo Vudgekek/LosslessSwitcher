@@ -64,7 +64,22 @@ It also has the following requirement, due to the use of `OSLog` API:
 - The user running LosslessSwitcher must be an **admin**. This is not tested and assumed due to this [Apple Developer Forums thread](https://developer.apple.com/forums/thread/677068).
 - Apple Music app must have Lossless mode on. (well, of course)
 
-Other than that, it should run on any Mac running macOS 11.4 or later.
+Other than that, version 2.x should run on any Mac running macOS 15.0 or later.
+
+## Development
+
+This project uses SwiftPM and swift-bundler instead of an Xcode project.
+
+```sh
+swift build
+swift-bundler bundle LosslessSwitcher --platform macOS --no-codesign
+```
+
+For a signed app bundle, pass an identity and the entitlements file:
+
+```sh
+swift-bundler bundle LosslessSwitcher --platform macOS --codesign --entitlements Quality/Quality.entitlements --identity "Developer ID Application: Example"
+```
 
 ## Disclaimer
 By using LosslessSwitcher, you agree that under no circumstances will the developer or any contributors be held responsible or liable in any way for any claims, damages, losses, expenses, costs or liabilities whatsoever or any other consequences suffered by you or incurred by you directly or indirectly in connection with any form of usages of LosslessSwitcher.

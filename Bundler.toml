@@ -1,0 +1,16 @@
+format_version = 3
+
+[apps.LosslessSwitcher]
+identifier = 'com.vincent-neo.LosslessSwitcher'
+product = 'LosslessSwitcher'
+version = '2.0.0'
+category = 'public.app-category.music'
+icon = 'Quality/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x-1024.png'
+
+[apps.LosslessSwitcher.plist]
+CFBundleVersion = '24'
+LSUIElement = true
+NSAppleEventsUsageDescription = 'This permission is required for local file sample rate detection.'
+NSAppleScriptEnabled = true
+NSHumanReadableCopyright = '2022-2026 Vincent Neo'
+OSAScriptingDefinition = 'LosslessSwitcher.sdef'
